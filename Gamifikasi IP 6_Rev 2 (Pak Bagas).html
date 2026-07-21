@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Protokol Solusi 20% | Gamifikasi LMS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        :root {
+            --bg-color: #e0e5ec;
+            --neu-light: #ffffff;
+            --neu-dark: #a3b1c6;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --accent-1: #6c5ce7; /* Gen Z Purple */
+            --accent-2: #00cec9; /* Cyber Cyan */
+            --accent-error: #ff7675;
+            --accent-success: #00b894;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: radial-gradient(var(--neu-dark) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .neu-box {
+            background: var(--bg-color);
+            border-radius: 20px;
+            box-shadow: 9px 9px 16px var(--neu-dark), -9px -9px 16px var(--neu-light);
+        }
+
+        .neu-inset {
+            background: var(--bg-color);
+            border-radius: 15px;
+            box-shadow: inset 6px 6px 10px var(--neu-dark), inset -6px -6px 10px var(--neu-light);
+        }
+
+        .neu-btn {
+            background: var(--bg-color);
+            border-radius: 15px;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-1);
+            cursor: pointer;
+            box-shadow: 6px 6px 10px var(--neu-dark), -6px -6px 10px var(--neu-light);
+            transition: all 0.2s ease;
+        }
+
+        .neu-btn:active {
+            box-shadow: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
+            color: var(--accent-2);
+        }
+        
+        .neu-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+        }
+
+        .hud-left { display: flex; align-items: center; gap: 15px; }
+        .hud-right { display: flex; align-items: center; gap: 10px; }
+
+        .progress-bar-container {
+            width: 150px;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+            transition: width 0.3s ease;
+        }
+
+        .badge-container {
+            display: flex;
+            gap: 5px;
+        }
+
+        .badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            opacity: 0.3;
+            filter: grayscale(100%);
+            transition: all 0.5s;
+        }
+        .badge.earned {
+            opacity: 1;
+            filter: grayscale(0%);
+            box-shadow: 0 0 10px var(--accent-2);
+        }
+
+        .audio-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            padding: 0;
+        }
+
+        h1, h2, h3 { color: var(--accent-1); margin-bottom: 10px; }
+        p { color: var(--text-muted); line-height: 1.6; margin-bottom: 15px; font-size: 14px; }
+        .highlight { color: var(--accent-2); font-weight: 800; }
+        
+        /* Input */
+        .input-group { margin: 30px 0; }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        /* Game Area */
+        .mission-context {
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent-2);
+        }
+
+        .game-board {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .slots-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .slot {
+            min-height: 70px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            border: 2px dashed var(--neu-dark);
+            border-radius: 15px;
+            transition: all 0.2s ease;
+        }
+        .slot.drag-over {
+            border-color: var(--accent-2);
+            background-color: rgba(0, 206, 201, 0.1);
+        }
+        .slot::before {
+            content: attr(data-step);
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            background: var(--accent-1);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 3px 3px 6px var(--neu-dark);
+            z-index: 1;
+        }
+
+        .cards-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px;
+            min-height: 120px;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: grab;
+            box-shadow: 4px 4px 8px var(--neu-dark), -4px -4px 8px var(--neu-light);
+            border-left: 4px solid var(--accent-1);
+            max-width: 100%;
+            flex: 1 1 45%;
+            text-align: center;
+            touch-action: none;
+            transition: transform 0.1s;
+        }
+        .card:active { cursor: grabbing; transform: scale(0.95); }
+        .slot .card { flex: 1; margin-left: 20px; box-shadow: none; border: none; background: transparent; text-align: left;}
+
+        /* Floating Card for Dragging */
+        .card.is-dragging {
+            position: absolute;
+            z-index: 1000;
+            pointer-events: none;
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.2);
+            opacity: 0.9;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .feedback-box {
+            padding: 30px;
+            text-align: center;
+        }
+        .feedback-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+        .success-text { color: var(--accent-success); }
+        .fail-text { color: var(--accent-error); }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .card { flex: 1 1 100%; }
+            .hud { flex-direction: column; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top HUD (Hidden initially) -->
+    <div id="hud-container" class="hud neu-box" style="display: none; margin: 20px auto; max-width: 800px; width: 90%;">
+        <div class="hud-left">
+            <div>
+                <div style="font-size: 12px; font-weight:bold;">Progres: <span id="progress-text">0%</span></div>
+                <div class="progress-bar-container neu-inset">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+            <div>
+                <div style="font-size: 12px; font-weight:bold;">Poin: <span id="score-text">0</span></div>
+            </div>
+        </div>
+        <div class="hud-right">
+            <div class="badge-container">
+                <div class="badge neu-box" id="badge-1" title="Pemula">🥉</div>
+                <div class="badge neu-box" id="badge-2" title="Komunikator Baik">🥈</div>
+                <div class="badge neu-box" id="badge-3" title="Ahli Solusi">🥇</div>
+            </div>
+            <button class="neu-btn audio-btn" id="btn-audio" onclick="toggleAudio()">🔊</button>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <!-- Screen 1: Gateway (TETAP SAMA SESUAI PERMINTAAN) -->
+        <div id="screen-login" class="screen active neu-box" style="padding: 40px; text-align: center;">
+            <div style="font-size: 50px; margin-bottom: 10px;">🛠️</div>
+            <h1>PROTOKOL SOLUSI <span class="highlight">20%</span></h1>
+            <p><strong>REPORTER MASALAH</strong> atau <strong>PROBLEM SOLVER?</strong><br>
+            Saat 80% sistem lumpuh, apakah Anda akan ikut berhenti, atau mencari 20% celah yang masih menyala?</p>
+            
+            <div class="input-group">
+                <input type="text" id="player-name" class="neu-inset" placeholder="Masukkan Nama Anda..." autocomplete="off">
+            </div>
+            <button class="neu-btn" onclick="startGame()">MASUK KE SIMULASI</button>
+        </div>
+
+        <!-- Screen 2: Briefing -->
+        <div id="screen-briefing" class="screen neu-box" style="padding: 30px;">
+            <h2>Pengarahan Misi</h2>
+            <p>Halo, <span id="display-name" class="highlight"></span>.</p>
+            <p>Situasi saat ini: <strong>Sistem utama sedang bermasalah.</strong></p>
+            <p><strong>Tugas Anda:</strong> Susun langkah yang tepat untuk mengatasi masalah ini. Tarik dan urutkan pilihan tindakan ke kotak kosong yang tersedia secara berurutan.</p>
+            <p>⚠️ <strong>Aturan:</strong> Susun tindakan sesuai dengan materi yang telah dipelajari. Mulai dari mencari tahu masalah, mencoba solusi, hingga melaporkannya dengan jelas.</p>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="neu-btn" onclick="startLevel()">MULAI MISI</button>
+            </div>
+        </div>
+
+        <!-- Screen 3: Gameplay (Drag & Drop) -->
+        <div id="screen-game" class="screen">
+            <div class="mission-context neu-box" id="mission-text">
+                <!-- Context injected here -->
+            </div>
+
+            <div class="game-board">
+                <div class="slots-container" id="slots-area">
+                    <!-- Slots injected here -->
+                </div>
+                
+                <div style="text-align: center; margin-top: 10px;">
+                    <p style="font-size: 12px; margin-bottom: 5px;">Pilihan Tindakan (Tarik ke atas)</p>
+                    <div class="cards-pool neu-inset" id="cards-area">
+                        <!-- Cards injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="neu-btn" id="btn-submit" onclick="checkAnswer()">CEK JAWABAN</button>
+            </div>
+        </div>
+
+        <!-- Screen 4: Feedback -->
+        <div id="screen-feedback" class="screen neu-box feedback-box">
+            <div class="feedback-icon" id="fb-icon">✅</div>
+            <h2 id="fb-title">Jawaban Benar!</h2>
+            <p id="fb-desc">Deskripsi feedback...</p>
+            <button class="neu-btn" onclick="nextLevel()">LANJUTKAN MISI</button>
+        </div>
+
+        <!-- Screen 5: Final Result -->
+        <div id="screen-result" class="screen neu-box" style="padding: 40px; text-align: center;">
+            <div style="font-size: 60px; margin-bottom: 20px;">🏆</div>
+            <h2>Simulasi Selesai!</h2>
+            <p>Anda telah berhasil menyelesaikan semua misi dan menunjukkan kemampuan memecahkan masalah yang baik.</p>
+            <div class="neu-inset" style="padding: 20px; margin: 20px 0;">
+                <h3 style="margin:0;">Total Poin: <span id="final-score" class="highlight">0</span></h3>
+            </div>
+            <p><strong>"Selalu cari solusi dari setiap masalah yang ada."</strong></p>
+            <button class="neu-btn" onclick="location.reload()">MAIN LAGI</button>
+        </div>
+
+    </div>
+
+    <footer>
+        Education & Training Dept. © 2026
+    </footer>
+
+    <script>
+        /* --- GAME DATA BASE ON PDF THEORY --- */
+        const gameLevels = [
+            {
+                context: "Sistem tiba-tiba mati. Susun 4 langkah yang harus dilakukan secara berurutan untuk mengatasi masalah ini.",
+                stepsCount: 4,
+                cards: [
+                    { id: 'c1', text: "Coba cara alternatif tersebut" },
+                    { id: 'c2', text: "Cari cara kerja alternatif" },
+                    { id: 'c3', text: "Siapkan rencana cadangan" },
+                    { id: 'c4', text: "Laporkan masalah dan usulan solusi ke atasan" }
+                ],
+                correct: ['c2', 'c1', 'c4', 'c3'],
+                feedbackSuccess: "Benar! Anda harus mencari cara alternatif dulu, mencobanya, lalu melapor ke atasan, dan menyiapkan rencana cadangan.",
+                feedbackFail: "Urutan kurang tepat. Cari cara alternatif dulu, coba solusinya, laporkan, baru siapkan rencana cadangan."
+            },
+            {
+                context: "Cara Berkomunikasi. Anda sedang melapor ke atasan. Susun kalimat berikut dengan urutan: Masalah -> Solusi -> Dampak positif.",
+                stepsCount: 3,
+                cards: [
+                    { id: 'c1', text: "Dampaknya, pekerjaan tim hari ini tetap bisa berjalan." },
+                    { id: 'c2', text: "Pak, fitur tarik data di aplikasi sedang bermasalah." },
+                    { id: 'c3', text: "Saya sudah mencoba membuat rekap manual sementara dan berhasil." }
+                ],
+                correct: ['c2', 'c3', 'c1'],
+                feedbackSuccess: "Bagus! Atasan langsung memahami masalahnya, melihat inisiatif Anda, dan tahu dampak positifnya.",
+                feedbackFail: "Susunan terbalik. Sampaikan masalahnya dulu, berikan solusi yang Anda buat, dan akhiri dengan dampak positifnya."
+            },
+            {
+                context: "Sistem mati total. Bagaimana pola pikir yang benar untuk menghadapinya?",
+                stepsCount: 3,
+                cards: [
+                    { id: 'c1', text: "Fokus mencari cara manual yang masih bisa digunakan." },
+                    { id: 'c2', text: "Berhenti mengeluh tentang sistem yang mati." },
+                    { id: 'c3', text: "Gunakan cara manual tersebut agar pekerjaan tetap berjalan." }
+                ],
+                correct: ['c2', 'c1', 'c3'],
+                feedbackSuccess: "Benar! Berhenti mengeluh adalah langkah awal. Setelah itu fokus mencari cara yang masih bisa digunakan agar pekerjaan tetap berjalan.",
+                feedbackFail: "Urutan kurang tepat. Berhentilah mengeluh terlebih dahulu agar bisa fokus mencari solusi yang masih bisa digunakan."
+            },
+            {
+                context: "Antisipasi Masalah. Apa yang harus disiapkan hari ini agar masalah yang sama tidak mengganggu pekerjaan besok?",
+                stepsCount: 3,
+                cards: [
+                    { id: 'c1', text: "Buat satu cara kerja alternatif." },
+                    { id: 'c2', text: "Ingat kembali masalah yang paling sering terjadi." },
+                    { id: 'c3', text: "Simpan catatan tersebut sebagai panduan jika masalah terjadi lagi." }
+                ],
+                correct: ['c2', 'c1', 'c3'],
+                feedbackSuccess: "Tepat! Kenali masalah yang sering terjadi, buat cara alternatifnya, dan jadikan panduan untuk besok.",
+                feedbackFail: "Urutan kurang tepat. Cari tahu dulu masalah yang sering terjadi, buat cara alternatif, lalu simpan sebagai panduan."
+            },
+            {
+                context: "Menghindari laporan tanpa solusi. Lily melihat timnya tidak bisa bekerja. Bagaimana urutan langkah Lily sebelum melapor ke atasan?",
+                stepsCount: 4,
+                cards: [
+                    { id: 'c1', text: "Melapor ke atasan dengan membawa usulan solusi." },
+                    { id: 'c2', text: "Mengecek masalah yang membuat tim tidak bisa bekerja." },
+                    { id: 'c3', text: "Membuat rumusan solusi sementara." },
+                    { id: 'c4', text: "Menahan diri untuk tidak langsung melapor tanpa solusi." }
+                ],
+                correct: ['c2', 'c4', 'c3', 'c1'],
+                feedbackSuccess: "Sempurna. Lihat masalahnya, tahan diri untuk tidak langsung melapor, buat solusi sementara, lalu melapor dengan membawa solusi.",
+                feedbackFail: "Urutan kurang tepat. Jangan langsung melapor saat melihat masalah. Cari tahu solusinya terlebih dahulu."
+            }
+        ];
+
+        /* --- GAME STATE --- */
+        let currentLevel = 0;
+        let score = 0;
+        let playerName = "";
+        let audioCtx;
+        let isMuted = false;
+        let bgmOsc;
+        let bgmGain;
+        let bgmInterval;
+
+        /* --- WEB AUDIO API ENGINE (Synthesizer) --- */
+        function initAudio() {
+            if(!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSFX(type) {
+            if(isMuted || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'drop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.1);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } 
+            else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+            else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        function toggleAudio() {
+            initAudio();
+            isMuted = !isMuted;
+            document.getElementById('btn-audio').innerText = isMuted ? '🔇' : '🔊';
+            
+            if(!isMuted) startBGM();
+            else stopBGM();
+        }
+
+        function startBGM() {
+            if(isMuted || !audioCtx) return;
+            stopBGM(); // clear exist
+
+            // Simple generative lo-fi sequence
+            const notes = [261.63, 329.63, 392.00, 523.25]; // C E G C
+            let step = 0;
+            
+            bgmInterval = setInterval(() => {
+                if(isMuted) { stopBGM(); return; }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = notes[step % notes.length] / 2; // low pitch
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                const now = audioCtx.currentTime;
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                
+                osc.start(now);
+                osc.stop(now + 0.5);
+                
+                step++;
+            }, 600);
+        }
+
+        function stopBGM() {
+            if(bgmInterval) clearInterval(bgmInterval);
+        }
+
+        /* --- GAME LOGIC --- */
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            const inputField = document.getElementById('player-name');
+            const input = inputField.value.trim();
+            if(input === "") { 
+                inputField.value = "";
+                inputField.placeholder = "Mohon isi nama Anda di sini..."; 
+                return; 
+            }
+            playerName = input;
+            document.getElementById('display-name').innerText = playerName;
+            initAudio();
+            if(!isMuted) startBGM();
+            switchScreen('screen-briefing');
+        }
+
+        function startLevel() {
+            document.getElementById('hud-container').style.display = 'flex';
+            switchScreen('screen-game');
+            renderLevel();
+        }
+
+        function renderLevel() {
+            const level = gameLevels[currentLevel];
+            document.getElementById('mission-text').innerHTML = `<strong>Misi ${currentLevel + 1}/${gameLevels.length}:</strong><br>${level.context}`;
+            
+            // Generate Slots
+            const slotsArea = document.getElementById('slots-area');
+            slotsArea.innerHTML = '';
+            for(let i=0; i<level.stepsCount; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'slot neu-inset';
+                slot.setAttribute('data-step', i+1);
+                slotsArea.appendChild(slot);
+            }
+
+            // Generate Cards (Shuffled)
+            const cardsArea = document.getElementById('cards-area');
+            cardsArea.innerHTML = '';
+            let shuffled = [...level.cards].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = c.id;
+                card.innerText = c.text;
+                cardsArea.appendChild(card);
+            });
+
+            initCustomDragAndDrop();
+            updateHUD();
+        }
+
+        /* --- CUSTOM MOBILE-FRIENDLY DRAG & DROP ENGINE --- */
+        function initCustomDragAndDrop() {
+            const cards = document.querySelectorAll('.card');
+            const slots = document.querySelectorAll('.slot');
+            const pool = document.getElementById('cards-area');
+            
+            let draggedCard = null;
+            let clone = null;
+            let offsetX = 0, offsetY = 0;
+
+            cards.forEach(card => {
+                // Support Touch & Mouse
+                card.addEventListener('pointerdown', startDrag);
+            });
+
+            function startDrag(e) {
+                if (e.target.tagName !== 'DIV' || !e.target.classList.contains('card')) return;
+                
+                draggedCard = e.target;
+                
+                // Visual feedback original card
+                draggedCard.style.opacity = '0.4';
+
+                // Create floating clone
+                clone = draggedCard.cloneNode(true);
+                clone.classList.add('is-dragging');
+                document.body.appendChild(clone);
+
+                const rect = draggedCard.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+
+                moveClone(e.clientX, e.clientY);
+
+                document.addEventListener('pointermove', onDrag);
+                document.addEventListener('pointerup', endDrag);
+                
+                // Prevent default scrolling on mobile while dragging
+                e.preventDefault(); 
+            }
+
+            function onDrag(e) {
+                if(!clone) return;
+                moveClone(e.clientX, e.clientY);
+
+                // Highlight slots
+                slots.forEach(slot => slot.classList.remove('drag-over'));
+                pool.classList.remove('drag-over');
+
+                const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+                if(elemBelow) {
+                    const dropTarget = elemBelow.closest('.slot') || elemBelow.closest('.cards-pool');
+                    if(dropTarget) {
+                        dropTarget.classList.add('drag-over');
+                    }
+                }
+            }
+
+            function moveClone(x, y) {
+                // Add scroll offset for absolute positioning
+                clone.style.left = (x - offsetX + window.scrollX) + 'px';
+                clone.style.top = (y - offsetY + window.scrollY) + 'px';
+            }
+
+            function endDrag(e) {
+                document.removeEventListener('pointermove', onDrag);
+                document.removeEventListener('pointerup', endDrag);
+
+                if(!draggedCard || !clone) return;
+
+                // Find drop target
+                clone.style.display = 'none'; // hide clone to find element underneath
+                const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+                const dropTarget = elemBelow ? (elemBelow.closest('.slot') || elemBelow.closest('.cards-pool')) : null;
+                
+                draggedCard.style.opacity = '1';
+                clone.remove();
+                clone = null;
+
+                if (dropTarget) {
+                    if (dropTarget.classList.contains('slot')) {
+                        // If slot already has a card, swap it back to pool
+                        if (dropTarget.children.length > 0) {
+                            pool.appendChild(dropTarget.children[0]);
+                        }
+                        dropTarget.appendChild(draggedCard);
+                        playSFX('drop');
+                    } else if (dropTarget.classList.contains('cards-pool')) {
+                        pool.appendChild(draggedCard);
+                        playSFX('drop');
+                    }
+                }
+                
+                draggedCard = null;
+                
+                // cleanup highlights
+                slots.forEach(slot => slot.classList.remove('drag-over'));
+                pool.classList.remove('drag-over');
+            }
+        }
+
+        function checkAnswer() {
+            const level = gameLevels[currentLevel];
+            const slots = document.querySelectorAll('.slot');
+            
+            // Validate all slots filled
+            let isFilled = true;
+            let currentAnswer = [];
+            slots.forEach(slot => {
+                if(slot.children.length === 0) isFilled = false;
+                else currentAnswer.push(slot.children[0].id);
+            });
+
+            if(!isFilled) {
+                const btnSubmit = document.getElementById('btn-submit');
+                const oriText = btnSubmit.innerText;
+                btnSubmit.innerText = "ISI SEMUA KOTAK!";
+                setTimeout(() => { btnSubmit.innerText = oriText; }, 2000);
+                return;
+            }
+
+            // Check correctness
+            let isCorrect = true;
+            for(let i=0; i<level.correct.length; i++) {
+                if(level.correct[i] !== currentAnswer[i]) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            const fbTitle = document.getElementById('fb-title');
+            const fbDesc = document.getElementById('fb-desc');
+            const fbIcon = document.getElementById('fb-icon');
+
+            if(isCorrect) {
+                playSFX('correct');
+                score += 100;
+                fbTitle.innerHTML = `<span class="success-text">Jawaban Benar!</span>`;
+                fbDesc.innerText = level.feedbackSuccess;
+                fbIcon.innerText = "✅";
+                currentLevel++;
+                checkBadges();
+            } else {
+                playSFX('wrong');
+                score = Math.max(0, score - 20); // Penalty
+                fbTitle.innerHTML = `<span class="fail-text">Jawaban Kurang Tepat!</span>`;
+                fbDesc.innerText = level.feedbackFail + " Coba perbaiki urutannya.";
+                fbIcon.innerText = "❌";
+                // Do not increment level, let them try again
+            }
+
+            updateHUD();
+            switchScreen('screen-feedback');
+        }
+
+        function nextLevel() {
+            if(currentLevel >= gameLevels.length) {
+                // Game Over / Win
+                document.getElementById('hud-container').style.display = 'none';
+                document.getElementById('final-score').innerText = score;
+                stopBGM();
+                playSFX('correct'); // Win fanfare
+                switchScreen('screen-result');
+            } else {
+                switchScreen('screen-game');
+                // Only re-render if it was correct (level incremented). If wrong, keep their cards.
+                // Since currentLevel is only incremented on success, we check if UI matches level.
+                const currentMissionText = document.getElementById('mission-text').innerHTML;
+                if(!currentMissionText.includes(`Misi ${currentLevel + 1}/`)) {
+                    renderLevel();
+                }
+            }
+        }
+
+        function updateHUD() {
+            const percent = Math.round((currentLevel / gameLevels.length) * 100);
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = percent + '%';
+            document.getElementById('score-text').innerText = score;
+        }
+
+        function checkBadges() {
+            // Disesuaikan dengan jumlah level baru (5 level)
+            if(currentLevel >= 1) document.getElementById('badge-1').classList.add('earned');
+            if(currentLevel >= 3) document.getElementById('badge-2').classList.add('earned');
+            if(currentLevel >= 5) document.getElementById('badge-3').classList.add('earned');
+        }
+
+    </script>
+</body>
+</html>
